@@ -2,16 +2,16 @@
 
 llsunlie 的个人 AI Agent skill 库。每个 skill 单独放在 `skills/<name>/`，通过 Git 维护指令、脚本和参考资料。
 
-**[打开 Skill 展示页 →](https://llsunlie.github.io/personal-skills/)** · [体验五级阅读](https://llsunlie.github.io/personal-skills/demo.html)
+**[打开 Skill 展示页 →](https://llsunlie.github.io/personal-skills/)** · [体验分级回答](https://llsunlie.github.io/personal-skills/demo.html)
 
 ## 已收录
 
 | Skill | 功能 | 来源与定制 |
 |---|---|---|
-| [answer-me-with-html](skills/answer-me-with-html/SKILL.md) | Markdown 生成 HTML；五级阅读、Shift＋滚轮平滑缩放、本地预览与归档 | 基于 [QingYunA/answer-me-with-html](https://github.com/QingYunA/answer-me-with-html)，结合 [chenxiachan/textfold](https://github.com/chenxiachan/textfold) 的折叠交互思路；[详细来源](skills/answer-me-with-html/SOURCE.md) |
+| [answer-me-with-html](skills/answer-me-with-html/SKILL.md) | Markdown 生成 HTML；结论优先的分级缩进、本地预览与归档 | 基于 [QingYunA/answer-me-with-html](https://github.com/QingYunA/answer-me-with-html)，本地加入分级回答约定；[详细来源](skills/answer-me-with-html/SOURCE.md) |
 | [asd-ste100](skills/asd-ste100/SKILL.md) | 简化技术英语，减少指令、提示词和工具说明的歧义 | 导入 [danyuchn/asd-ste100-skill](https://github.com/danyuchn/asd-ste100-skill) 本机 `0.4.0` 快照；[详细来源](skills/asd-ste100/SOURCE.md) |
 
-`answer-me-with-html` 默认显示全文。HTML 渲染器来自 Answer me with HTML，阅读交互参考 TextFold；折叠模块由个人版本独立实现。两个 skill 各自保留上游 MIT 许可证。
+`answer-me-with-html` 直接显示全文，通过分级缩进组织对话回答与回答式报告；不再提供五档阅读缩放。HTML 渲染器来自 Answer me with HTML。两个 skill 各自保留上游 MIT 许可证。
 
 每个 skill 的 `SOURCE.md` 记录上游地址、导入版本或来源不确定性、许可证、参考项目及本地修改。引用交互思路与直接复制代码分别说明。
 
@@ -43,7 +43,7 @@ python3 scripts/install.py --skill answer-me-with-html --target ~/.codex/skills
 git status
 git diff
 git add skills/ README.md
-git commit -m "Improve HTML reading controls"
+git commit -m "Improve structured HTML answers"
 git push
 ```
 

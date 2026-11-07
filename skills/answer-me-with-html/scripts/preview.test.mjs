@@ -100,12 +100,15 @@ after(() => {
 test('new configurations render diagrams on paper and honor explicit themes', { timeout: 20000 }, async () => {
   const directory = home({ preview: false, style: 'off' });
   assert.equal((await cli(directory, ['config', 'get', 'theme'])).stdout.trim(), 'paper');
-  const draft = '---\ntitle: Theme test\n---\n## Diagram\nA simple relationship. Both nodes are visible.\n\n```flow\nA -> B: next\n```\n';
+  const draft = '---\ntitle: Theme test\nfold: 5\n---\n## Diagram\nA simple relationship. Both nodes are visible.\n\n- Outer conclusion\n    - Explanation\n        - Evidence remains visible\n\n```flow\nA -> B: next\n```\n';
   const page = join(directory, 'pages', 'theme.html');
   await cli(directory, ['render', '-', '--no-open', '--out', page], draft);
   const html = readFileSync(page, 'utf8');
   assert.match(html, /data-theme="paper"/);
-  assert.ok(html.includes('am-fold'));
+  assert.ok(!html.includes('am-fold'));
+  assert.ok(html.includes('Evidence remains visible'));
+  assert.ok(html.includes('<svg'));
+  assert.ok((html.match(/<ul>/g) || []).length >= 3);
   await cli(directory, ['render', '-', '--no-open', '--theme', 'blueprint', '--out', page], draft);
   assert.match(readFileSync(page, 'utf8'), /data-theme="blueprint"/);
 });

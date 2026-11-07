@@ -4,7 +4,6 @@
 // Local preview extension; bundled CLI updates can overwrite this integration.
 import { ensurePreview, registerPage } from "./preview.mjs";
 import { updateSharedConfig } from "./settings.mjs";
-import { FOLD_CSS, foldScript } from "./fold.mjs";
 
 // src/cli.js
 import { parseArgs } from "node:util";
@@ -1359,7 +1358,6 @@ var ParseError = class extends Error {
 };
 var CHOICES = Object.freeze({
   template: ["sheet", "doc", "video"],
-  fold: ["off", "1", "2", "3", "4", "5"],
   theme: [AUTO, ...themeNames("page")],
   style: ["off", "80", "strict"],
   mode: ["auto", "light", "dark"]
@@ -6140,7 +6138,6 @@ ${rootTag({ lang: language.htmlLang, theme: meta.theme, mode: meta.mode, style: 
 <title>${esc(meta.title || "Answer me with HTML")}</title>
 <style>
 ${pageCss(embedded)}
-${String(meta.fold) === "off" ? "" : FOLD_CSS}
 </style>
 </head>
 <body>
@@ -6154,7 +6151,7 @@ ${body}
 ${sourceTag(source)}
 <script>
 ${RUNTIME_JS}
-${foldScript(meta)}</script>
+</script>
 </body>
 </html>
 `;

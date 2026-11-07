@@ -1,9 +1,10 @@
 ---
 name: answer-me-with-html
-argument-hint: "[config [key value] | clean | update]"
+metadata:
+  argument-hint: "[config [key value] | clean | update]"
 description: >-
   Turns an answer into a one-page visual HTML explainer: the model writes a short Markdown draft and
-  the bundled CLI builds a foldable page. Use it proactively and liberally, without being asked, whenever a
+  the bundled CLI builds a structured page. Use it proactively and liberally, without being asked, whenever a
   page would help the reader more than plain text, even if plain text would also work: any explanation
   of how something works or how parts relate (flow, request path, architecture, code or folder
   structure, state machine, lifecycle, history); any comparison, trade-off or decision with pros and
@@ -21,13 +22,34 @@ You write only the **content draft** (extended Markdown). The `am` CLI does all 
 
 Reply to the user, and write the draft, in the user's language.
 
-## Five-level reading pages (local extension)
+## 分级缩进回答（本地约定）
 
-New pages open with the full text, with five levels: full text → brief → key sentences → points → topics. Readers can use buttons, keys 1–5, a continuous zoom slider, Shift + wheel, or expand one section. The original words move and fade between levels; no extra model call is needed.
+对话回答默认采用分级缩进，明显不适用的简短回答除外。除最末级外，每个外层节点都要概括下一层的核心内容，而不是只写“背景”“结果”等结构标签。读者只读外层，也应掌握核心结论与必要限制；内层补充解释、数据和证据。
 
-Write a complete conclusion in the page lead and short, meaningful panel titles. Begin every panel with a prose paragraph that states its point in sentence one and its reason in sentence two. Do the same for later paragraphs and list items. Keep essential restrictions in the sentence that states the claim. The runtime extracts these sentences; it does not paraphrase them. Put a short explanatory paragraph before a table or diagram so the folded view has a point to show.
+作为对话回答的 HTML 报告也采用这个结构：用自然的嵌套 Markdown 列表，通常两至三级即可，按内容复杂度调整。长报告可用 `template: doc`；并列图表仍可用 `sheet`。章节标题也要直接表达结论。不要为凑层级拆散一句话、重复结论或把限制藏在内层。
 
-The default is `fold: 1` (full text). Set frontmatter `fold: 1` through `fold: 5` to choose the starting level, or `fold: off` for the classic page. For exact level behavior and interaction limits, read [references/folding.md](references/folding.md). Do not create five separate drafts or hand-written folding HTML.
+这项要求只适用于对话回答及承载该回答的 HTML 页面，不自动套用到项目文档、邮件、代码、技能说明或其他交付物；这些内容遵循自身用途和格式。
+
+例如：
+
+- **候选历史收益有所改善，但暂不能替换实盘。**
+    - **历史组合比较已通过，前向验证仍未完成。**
+        - 历史比较的量化结果放入表格，文字解释改善是否足够。
+        - 新样本和生产信号一致性仍需验证。
+
+页面直接显示完整内容，不再生成五档阅读按钮、滑块、局部折叠或阅读缩放快捷键。不要添加 `fold` 字段或重新实现这些控件。保留正常目录、主题切换、图表和本地预览。
+
+## 数据展示（本地约定）
+
+凡是需要展示的数值、统计、排名、时间序列或比较数据，都用图或表承载。不要用数字密集的段落或列表替代图表；文字用于概括结论、解释原因和说明限制。正文可以引用帮助理解结论的关键数值，但完整比较应集中展示。
+
+- **方案对比默认同时给出对比图和精确数据表**，不要以“已有表格”为由省略有助于比较的图。数个方案比较收益、回撤、成本等指标时，主动用并列条形图或小多图；需要判断收益与风险取舍时，可用散点图。趋势用折线图，排名用排序条形图；图回答差异和关系，表保留精确值与样本量。
+- 不同单位或数量级的指标分图，不用同一纵轴混放金额、百分比与次数；不要为美观擅自归一化，必要时明确变换方法。正负值保留零基线，比较对象的时间、费用和仓位口径必须一致。
+- 单个数值、极少数据或纯查值场景可只用简表或 `kv`，无需硬凑图。当前内置组件没有通用数值对比图时，可用可用的绘图库生成后嵌入，或使用受控的SVG/HTML图表；不要用生成式图片绘制精确数据。
+- 分级缩进组织结论与解释，相关图表放在对应结论下。表头、图注或相邻说明必须明确单位、时间范围及比较口径；缺失值明确标记，不能当作零。
+- 图表必须基于已核实的数据。区分累计与新增、不同季度、研究与实盘；必要限制不能只藏在图表注脚。没有数据时，不捏造数值补图。
+
+这项展示约定用于对话回答与回答式HTML页面，其他交付物仍遵循其自身格式。
 
 ## 0. When the user wants to change settings
 
@@ -68,7 +90,7 @@ If the context contains the `[answer-me-with-html always-on]` reminder (the user
 
 ## 2. Workflow (one Bash call)
 
-The CLI entry point is `scripts/am.mjs`, with local modules `scripts/preview.mjs` and `scripts/fold.mjs`. It needs only Node.js 20+; no packages need installing. Below, `am` always means:
+The CLI entry point is `scripts/am.mjs`, with local preview support in `scripts/preview.mjs`. It needs only Node.js 20+; no packages need installing. Below, `am` always means:
 
 ```bash
 node "${CLAUDE_SKILL_DIR}/scripts/am.mjs"
@@ -98,7 +120,7 @@ AM_EOF
    - `✗ L<line> [component] …` + `Correct example:`: fix that line following the example, then render again.
    - `STE n warnings`: rewrite the flagged lines as suggested, then render again. Retry at most 2 rounds; if warnings remain, keep the page and say so.
    - `! Cleanup hint: …` or `! Update hint: …`: pass it on to the user in one sentence at the end of the reply, and ask whether to clean up / update. **Do not run am clean or the update command yourself**; wait until the user agrees. The CLI throttles these: the cleanup hint appears at most once every 7 days, the update hint at most once every 3 days.
-5. Reply in the terminal with only 2–3 lines: one core conclusion + the page link. Do not paste the draft or the HTML back into the terminal. Write this reply after the render, as the last step of the turn: render the page first, then reply. No tool call comes after the reply.
+5. Reply concisely in the terminal with the core conclusion and the page link; use the hierarchical answer structure above when it helps. Do not paste the draft or the HTML back into the terminal. Write this reply after the render, as the last step of the turn: render the page first, then reply. No tool call comes after the reply.
    Write the page link as a Markdown link to the exact HTTP URL printed by the CLI, for example `[打开页面](http://localhost:8765/pages/example.html)`. Do not return a `file://` link when the HTTP URL is available. If preview startup fails or output is outside the served directories, use an absolute local file link and state the preview error briefly.
 
 ### Shared local preview server
@@ -125,7 +147,7 @@ On the first render of a conversation, set `AM_SESSION_TITLE` to a short descrip
 
 Record each page's turn as well as its session. Prefer `AM_TURN_ID` / `AM_TURN_TITLE`, then `CODEX_TURN_ID`; in Codex, the CLI can resolve the current turn and user question from the matching session's local rollout log. `CODEX_TOOL_CALL_ID` identifies a tool call, not a turn; never use it as the turn ID. When turn context is unavailable, set one stable `AM_TURN_ID` for the current user request and reuse it across all renders in that turn. Start a new turn ID only for a new user request. Unresolved historical turns appear as “未记录轮次”; do not assign them to the current turn. Patching a page preserves its original session and turn. Only backfill old turn metadata when the matching session log and generation timestamp establish its origin. New defaults do not restyle previously generated pages.
 
-This installation has local changes in `scripts/am.mjs`, `scripts/preview.mjs`, `scripts/settings.mjs`, `scripts/catalog.html`, and `scripts/fold.mjs`. Before updating the skill, preserve and reapply these changes, then verify render output, folding controls, port fallback, concurrent server reuse and shared settings. Preserve the folding authoring instructions and `references/folding.md` too. Upstream CLI bundles can overwrite the integration.
+This installation has local changes in `scripts/am.mjs`, `scripts/preview.mjs`, `scripts/settings.mjs`, `scripts/catalog.html`, and the hierarchy authoring guidance. Before updating the skill, preserve and reapply these changes, then verify nested lists, full-content rendering without reading controls, port fallback, concurrent server reuse and shared settings. Upstream CLI bundles can overwrite the integration.
 
 When a page already exists and only one panel needs to change, do not rewrite the whole page. Take the source draft from the HTML's `#am-source`, replace only the matching `##` section, and overwrite the page in place:
 
@@ -146,7 +168,6 @@ template: sheet     # sheet board (default, one-screen overview) | doc linear ex
 # Theme defaults to configured paper; add theme: only when the user requests a different theme.
 title: Title
 subtitle: One-line summary     # optional
-fold: 1             # default: full text; starting level 1–5; off disables reading zoom
 cols: 3             # most columns in a sheet row, default 3
 source: RFC 9293    # any other key is shown in the page header's meta line
 ---
