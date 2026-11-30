@@ -34,20 +34,21 @@ Reply to the user, and write the draft, in the user's language.
 
 - **候选历史收益有所改善，但暂不能替换实盘。**
     - **历史组合比较已通过，前向验证仍未完成。**
-        - 历史比较的量化结果放入表格，文字解释改善是否足够。
+        - 用图展示历史表现的差异，表格补充精确值，文字解释改善是否足够。
         - 新样本和生产信号一致性仍需验证。
 
 页面直接显示完整内容，不再生成五档阅读按钮、滑块、局部折叠或阅读缩放快捷键。不要添加 `fold` 字段或重新实现这些控件。保留正常目录、主题切换、图表和本地预览。
 
 ## 数据展示（本地约定）
 
-凡是需要展示的数值、统计、排名、时间序列或比较数据，都用图或表承载。不要用数字密集的段落或列表替代图表；文字用于概括结论、解释原因和说明限制。正文可以引用帮助理解结论的关键数值，但完整比较应集中展示。
+**凡涉及数据比较，一律用图展示。** 即使只比较两个数值或一个指标，也要配图。范围包括方案差异、前后变化、趋势、排名，以及实际值与目标或阈值的比较。正文可摘引关键数值并解释结论与限制，完整比较由图承载。
 
-- **方案对比默认同时给出对比图和精确数据表**，不要以“已有表格”为由省略有助于比较的图。数个方案比较收益、回撤、成本等指标时，主动用并列条形图或小多图；需要判断收益与风险取舍时，可用散点图。趋势用折线图，排名用排序条形图；图回答差异和关系，表保留精确值与样本量。
+- 方案对比默认在图旁附精确数据表，方便核对数值和样本量。比较多个方案可用并列条形图或小多图，比较收益与风险可用散点图，趋势用折线图，排名用排序条形图。
 - 不同单位或数量级的指标分图，不用同一纵轴混放金额、百分比与次数；不要为美观擅自归一化，必要时明确变换方法。正负值保留零基线，比较对象的时间、费用和仓位口径必须一致。
-- 单个数值、极少数据或纯查值场景可只用简表或 `kv`，无需硬凑图。当前内置组件没有通用数值对比图时，可用可用的绘图库生成后嵌入，或使用受控的SVG/HTML图表；不要用生成式图片绘制精确数据。
+- 单个数值或独立查值可用简表或 `kv`。内置组件无法表达比较时，用绘图库生成图后嵌入，或使用受控的 SVG/HTML 图表。
 - 分级缩进组织结论与解释，相关图表放在对应结论下。表头、图注或相邻说明必须明确单位、时间范围及比较口径；缺失值明确标记，不能当作零。
 - 图表必须基于已核实的数据。区分累计与新增、不同季度、研究与实盘；必要限制不能只藏在图表注脚。没有数据时，不捏造数值补图。
+- 渲染前逐项核对正文和表格中的数据比较，确认每项都有对应的图。
 
 这项展示约定用于对话回答与回答式HTML页面，其他交付物仍遵循其自身格式。
 
@@ -72,7 +73,7 @@ This copy is maintained in `llsunlie/personal-skills`, under `skills/answer-me-w
 Produce a page if any of these is true:
 - There are ≥3 interrelated concepts, and the reader needs to see how they relate.
 - There is a flow, protocol, call chain or state transition (especially with branches or several actors).
-- There is a comparison across ≥3 dimensions, a trade-off between options, or a "can / cannot" list.
+- There is any quantitative comparison, a trade-off between options, or a "can / cannot" list.
 - There is a hierarchy or an evolution over time.
 
 Otherwise answer in plain text. When unsure: the more the question "needs a picture to understand", the more it calls for a page.
@@ -196,14 +197,14 @@ Table status words: ok / no / warn (may carry text: "ok approved") → ✓ / ✗
 | Word-by-word comments on one sentence | `annot` | `# heading \| right note`, `[span]{note}`, `[wrong word]{!red note}`, `> footnote` |
 | Metadata / title block | `kv [cols=2]` | `key: value`, `* wide cell: value` |
 | Conclusion / warning | `callout <info\|ok\|warn\|err> title` | Markdown body |
-| Multi-dimension comparison, can / cannot list | Markdown table | write ok / no / warn in the status column |
+| Qualitative comparison, can / cannot list, exact values alongside a chart | Markdown table | write ok / no / warn in the status column |
 | What a real screen, photo or render looks like, as an existing file | image | `![what it shows](/absolute/path.png)` alone on a line |
 
 Selection rules:
 - Conclusion first. The first panel or the lead gives the core answer; the following panels give the evidence.
 - One panel, one question. With more than 8 panels, split the page or cut panels.
 - `span` is a hint. In a browser the sheet sizes each panel to its content and fills every row, so write no `span` for a wide table or diagram. Write `span` only for a panel that must stand out (`span` = `cols` gives it a row of its own). `rows` applies only to the plain grid (without JavaScript, in print and on narrow screens); the browser layout ignores it.
-- Use an image only for what a diagram cannot show, such as a real UI. Use an existing file by its absolute path (PNG, JPG, GIF, WebP, AVIF or SVG, up to 5 MB). The alt text is the caption, so write what the picture shows. Never generate or invent an image. See `am help image`.
+- Use an image for evidence such as a real UI or a chart drawn from data when a built-in component cannot express the comparison. Use an existing file by its absolute path (PNG, JPG, GIF, WebP, AVIF or SVG, up to 5 MB). The alt text is the caption, so write what the picture shows. See `am help image`.
 - Do not invent data. Without real numbers, do not use limits; mark illustrative data as "illustrative" in the description.
 
 ## 5. STE controlled writing (the text in the draft)
